@@ -1,0 +1,81 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Intelligent Job Marketplace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+      <a class="navbar-brand" href="/">Intelligent Job Marketplace</a>
+      <div>
+        <a class="btn btn-outline-light me-2" href="{% url 'find_job' %}">Find Jobs</a>
+        <a class="btn btn-outline-light me-2" href="{% url 'about' %}">About Us</a>
+        {% if user.is_authenticated %}
+          <a class="btn btn-outline-light me-2" href="{% url 'profile' %}">Profile</a>
+          <!-- ✅ Logout form -->
+          <form method="post" action="{% url 'logout' %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-outline-light">Logout</button>
+          </form>
+        {% else %}
+          <a class="btn btn-outline-light me-2" href="{% url 'login' %}">Login</a>
+          <a class="btn btn-outline-light" href="{% url 'signup' %}">Create Account</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="bg-light text-center py-5">
+    <h1>Find Your Dream Job</h1>
+    <p class="lead">Connecting talent with opportunity, intelligently.</p>
+    <a href="{% url 'find_job' %}" class="btn btn-primary btn-lg">Browse All Jobs</a>
+  </header>
+
+  <div class="container mt-4">
+    {% if messages %}
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+      {% endfor %}
+    {% endif %}
+  </div>
+
+  <!-- Latest Jobs -->
+  <div class="container mt-5">
+    <h2 class="mb-4">Latest Jobs</h2>
+    <div class="row">
+      {% for job in jobs %}
+        <div class="col-md-6 mb-4">
+          <div class="card shadow-sm h-100">
+            <div class="card-body">
+              <h5 class="card-title">{{ job.title }}</h5>
+              <h6 class="card-subtitle mb-2 text-muted">{{ job.company }}</h6>
+              <p class="card-text">{{ job.description|truncatewords:25 }}</p>
+              <a href="{% url 'job_detail' job.id %}" class="btn btn-outline-primary">View Details</a>
+            </div>
+            <div class="card-footer text-muted">
+              Posted on {{ job.posted_at|date:"M d, Y" }}
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col-12">
+          <div class="alert alert-info">No jobs available yet. Check back soon!</div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-5">
+    © 2026 Intelligent Job Marketplace
+  </footer>
+</body>
+</html>
