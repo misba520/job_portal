@@ -39,9 +39,10 @@
     <div class="card shadow-sm mb-4">
       <div class="card-body">
         <h4 class="card-title">My Information</h4>
-        <p><strong>Name:</strong> {{ user.get_full_name }}</p>
+        <p><strong>Name:</strong> {{ user.profile.name }}</p>
         <p><strong>Email:</strong> {{ user.email }}</p>
         <p><strong>Mobile:</strong> {{ user.profile.mobile }}</p>
+
       </div>
     </div>
   </div>

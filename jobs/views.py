@@ -4,7 +4,8 @@ from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from .models import Job, Application
-from .forms import CustomUserCreationForm
+from .forms import CustomSignupForm
+from .models import Profile
 
 def home(request):
     # Show the latest 5 jobs on the home page
@@ -24,13 +25,22 @@ def find_job(request):
 
 def signup(request):
     if request.method == "POST":
-        form = UserCreationForm(request.POST)
+        form = CustomSignupForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect("profile")   # redirect to profile after signup
+            user = form.save(commit=False)
+            user.email = form.cleaned_data.get("email")
+            user.save()
+
+            # Save profile details
+            Profile.objects.create(
+                user=user,
+                name=form.cleaned_data.get("name"),
+                mobile=form.cleaned_data.get("mobile"),
+            )
+
+            return redirect("profile")  # adjust to your profile view name
     else:
-        form = UserCreationForm()
+        form = CustomSignupForm()
     return render(request, "registration/signup.html", {"form": form})
 
 
